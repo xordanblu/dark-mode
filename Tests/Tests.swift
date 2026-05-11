@@ -1,25 +1,33 @@
 import XCTest
 
 final class Tests: XCTestCase {
-	func testDarkMode() {
-		let initialMode = DarkMode.isEnabled
+	override func tearDown() {
+		DarkMode.scriptRunner = runAppleScript
+		super.tearDown()
+	}
+
+	func testToggleCommands() {
+		var scripts = [String]()
+		DarkMode.scriptRunner = {
+			scripts.append($0)
+			return nil
+		}
 
 		DarkMode.isEnabled = true
-		XCTAssertTrue(DarkMode.isEnabled)
-
 		DarkMode.isEnabled = false
-		XCTAssertFalse(DarkMode.isEnabled)
-
 		DarkMode.toggle()
-		XCTAssertTrue(DarkMode.isEnabled)
-
 		DarkMode.toggle(force: false)
-		XCTAssertFalse(DarkMode.isEnabled)
-
 		DarkMode.toggle(force: true)
-		XCTAssertTrue(DarkMode.isEnabled)
 
-		// Reset to initial mode before testing.
-		DarkMode.toggle(force: initialMode)
+		XCTAssertEqual(
+			scripts,
+			[
+				#"tell application "System Events" to tell appearance preferences to set dark mode to true"#,
+				#"tell application "System Events" to tell appearance preferences to set dark mode to false"#,
+				#"tell application "System Events" to tell appearance preferences to set dark mode to not dark mode"#,
+				#"tell application "System Events" to tell appearance preferences to set dark mode to false"#,
+				#"tell application "System Events" to tell appearance preferences to set dark mode to true"#
+			]
+		)
 	}
 }

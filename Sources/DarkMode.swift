@@ -2,6 +2,7 @@ import AppKit
 
 enum DarkMode {
 	private static let prefix = #"tell application "System Events" to tell appearance preferences to"#
+	static var scriptRunner: (String) -> String? = runAppleScript
 
 	static var isEnabled: Bool {
 		get {
@@ -18,6 +19,6 @@ enum DarkMode {
 
 	static func toggle(force: Bool? = nil) {
 		let value = force.map(String.init) ?? "not dark mode"
-		runAppleScript("\(prefix) set dark mode to \(value)")
+		_ = scriptRunner("\(prefix) set dark mode to \(value)")
 	}
 }
